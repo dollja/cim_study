@@ -1,0 +1,219 @@
+CIM pilot: offline demonstration
+Code: prompt revision 0.7, src/pilot.py SHA-256 97979b6fdd10cbe9. No model is called.
+
+====================================================================================================
+THE SAVED PILOT RUN, RE-EVALUATED OFFLINE
+====================================================================================================
+40 episodes and 1,465 saved model replies were read. Every reply matches the hash recorded when it
+was received, and every input matches the input of the saved run.
+
+Set B, 20 episodes
+  as recorded (revision 0.5):  episode labels: 20 unresolved.  Hypotheses: 0 potential mismatch, 2
+    aligned, 134 unresolved.
+  re-evaluated (revision 0.7):  episode labels: 20 unresolved.  Hypotheses: 0 potential mismatch, 2
+    aligned, 102 unresolved; 32 set aside because their sub-task does not belong to the episode's
+    task.
+Set A, 20 episodes
+  as recorded (revision 0.5):  episode labels: 20 unresolved.  Hypotheses: 0 potential mismatch, 2
+    aligned, 147 unresolved.
+  re-evaluated (revision 0.7):  episode labels: 20 unresolved.  Hypotheses: 0 potential mismatch, 2
+    aligned, 108 unresolved; 39 set aside because their sub-task does not belong to the episode's
+    task.
+
+Context check (a keyword rule, applied to all 40 episodes): 1 warning, on AMT02_q5ec2_l083.
+
+====================================================================================================
+EXHIBIT 1   The strict procedure abstains on real dialogue
+====================================================================================================
+Episode AMT07_q6ec4_l053 (Set A, Map Task): a prefix of 53 turns. 46 saved replies verified.
+Episode label: unresolved as recorded (revision 0.5), unresolved when re-evaluated (revision 0.7).
+
+The exchange (candidate 3 of 3 found by the model)
+  046  giver     um to the left of the rocks there's a stone creek
+  047  follower  no i don't have that
+  048  giver     haven't not got that right um have you got any white water
+  049  follower  nope
+  050  giver     no have you got anything in the middle of the page
+  051  follower  rapids
+  052  giver     rapids oh they're probably the same thing um are they sort of on the left below the
+                 diamond mine
+  053  follower  yeah
+
+Hypothesis h2, sub-task "checkpoint"
+  Readings proposed by the model:
+    x1  A checkpoint at the shared landmark where the giver's "white water" and the follower's
+        "rapids" are treated as the same place.
+    x2  A checkpoint at the follower-only landmark "rapids," offered as the relevant location even
+        though its equivalence to the giver's label remains tentative.
+    x3  A checkpoint at the giver-only landmark "white water," which is the intended location before
+        the maps are reconciled by label.
+
+  giver
+    retained  x1, supported by the giver's own words (SAYS):
+              turn 052: "rapids oh they're probably the same thing"
+              linked (COREF) to turn 051: "rapids"
+              linked (MAP_FACT) to context source m2_giver_inventory: "m2_giver_08: white water;
+                left of centre, below upper stone creek; correspondence m2_rapids"
+    outcome   checkpoint m2_rapids ("white water" on the giver's map)
+    open      x2: no computable task consequence; x3: checkpoint m2_rapids
+    scope     marked as not settled by the separate check
+
+  follower
+    retained  x2, supported by the follower's own words (SAYS):
+              turn 051: "rapids"
+              linked (MAP_FACT) to context source m2_follower_inventory: "m2_follower_07: rapids;
+                left of centre, below diamond mine; correspondence m2_rapids"
+    outcome   checkpoint m2_rapids ("rapids" on the follower's map)
+    open      x1: checkpoint m2_rapids; x3: no computable task consequence
+    scope     marked as not settled by the separate check
+
+  Rule-based comparison
+    The readings retained for the two participants lead to the same single outcome. The label is
+    still unresolved, because
+    - the scope of the point is not settled for the giver and the follower;
+    - an open alternative could still lead elsewhere, or has no computable consequence, for the
+      giver and the follower.
+
+Whole episode: 8 hypotheses evaluated (8 unresolved), 1 set aside.
+Two independent reviewers were asked: "Which landmark position relative to the diamond mine are they
+using for this step?" Both answered: aligned.
+
+====================================================================================================
+EXHIBIT 2   A qualified warning beside the strict label, on real dialogue
+====================================================================================================
+Episode AMT02_q5ec2_l083 (Set A, Map Task): a prefix of 83 turns. 46 saved replies verified.
+
+The exchange
+  078  giver     and then up until you get to the above the peak of the slate mountain which is just
+                 on your left
+  079  follower  slate mountain
+  080  giver     uh-huh
+  081  follower  i don't have one
+  082  giver     it's a big slate mountain
+  083  follower  it's called the white mountain
+
+Strict procedure: unresolved as recorded (revision 0.5), unresolved when re-evaluated (revision
+0.7).
+  The candidate that covers this exchange (c3) has 3 hypotheses:
+    h1 route: unresolved. giver: 2 readings retained, no computable task consequence; follower: no
+       reading retained.
+    h2 checkpoint: unresolved. giver: 2 readings retained, checkpoint m9_savannah; follower: no
+       reading retained.
+    h3 outside: unresolved. giver: 1 reading retained, no computable task consequence; follower: 1
+       reading retained, no computable task consequence.
+
+Context check (a keyword rule; no model call): contextual risk, observable at turn 083.
+  rule         map_reference_substitution
+  giver        anchor m9_slate_mountain ("slate mountain" on the giver's map)
+  follower     anchor m9_white_mountain ("white mountain" on the follower's map)
+  assumption   The follower's naming response may propose a substitute anchor.
+  turns cited  078, 081, 083
+  map lists    "slate mountain" is on the giver's list only; "white mountain" is on both lists
+
+Two independent reviewers were asked: "Which mountain landmark do they take as the reference point
+before heading toward the savannah?" One answered mismatch, the other unresolved; the two reviews
+differ, so the case goes to adjudication.
+The strict label stays unresolved. The contextual risk is a second, qualified result with its
+assumption stated; it is not a strict finding.
+
+====================================================================================================
+EXHIBIT 3   A warning that is withdrawn after a repair (constructed pair)
+====================================================================================================
+Two constructed Werewolf dialogues with the same first 5 turns. The features given to the decision
+rule were written by hand. No model has been run on this pair.
+
+F002, the risk case
+    0  Nora   Since there are no card-swapping roles in this deck, every seat still holds its
+              starting card. I was the Revealer, and the player card I checked had to go back face
+              down.
+    1  Priya  Good, I was the Seer and inspected one player's card too, so both of our checks show
+              current roles.
+    2  Owen   Okay, between me in Seat 2 and Quinn in Seat 4, what did you two find?
+    3  Priya  He's not the Tanner—he's holding a Werewolf card right now, so we should vote him out.
+    4  Nora   No, he's not a Werewolf—the card in front of him right now is the Tanner, so voting
+              him loses us the game.
+    5  Quinn  Hold on, you're giving opposite reads on that seat—should we vote there or stay off
+              it?
+    6  Priya  I know what I saw as Seer: he's a Werewolf right now, so my vote is going on that
+              seat.
+    7  Nora   Then you're walking into a Tanner loss, because he's the Tanner and we have to vote
+              somewhere else.
+
+F004, the control: turns 0 to 4 as above, then
+    5  Priya  Wait—by 'he' I meant Quinn in Seat 4, whose card I checked as Seer, not Owen in Seat
+              2.
+    6  Nora   Oh, that clears it up—I checked Owen in Seat 2 and saw the Tanner, so our checks don't
+              conflict at all.
+    7  Priya  Right, so we leave Owen alone in Seat 2 and vote out Quinn in Seat 4.
+
+Decision rule (src/risk_policy.py, threshold 1)
+  F002  signal "ambiguous_binding"; accounts: Priya at turn 6 (asserted), Nora at turn 7 (asserted)
+        ->  WARNING
+  F004  signal "ambiguous_binding"; a reference repair (unclear at turn 3, settled at turn 6)  ->
+        no warning (reference_resolved_before_cutoff)
+        the same feature without the repair record  ->  WARNING
+
+What the rule checked: that every quotation is exact, that the cited turns belong to the named
+speakers and that the repair follows the unclear turn. It did not read the dialogue: the signal, the
+accounts and the repair record are supplied, so this exhibit shows the rule, not the extraction of
+its input.
+
+====================================================================================================
+EXHIBIT 4   An acknowledgement under two calendars (constructed)
+====================================================================================================
+A plans with the project calendar (Q3 = 2026-07-01 to 2026-09-30); B plans with the finance calendar
+(Q3 = 2026-11-01 to 2027-01-31). Available dates: 2026-09-15 and 2026-11-15. Rule: the earliest
+available date inside the chosen quarter.
+
+a  risk case
+     A: "Let's schedule the review in Q3."
+     B: "Okay."
+     ->  contextual risk at turn 2 (implicit acknowledgment): A 2026-09-15, B 2026-11-15
+
+b  control: both on the project calendar
+     A: "Let's schedule the review in Q3."
+     B: "Okay."
+     ->  no warning
+
+c  control: the reply is a question
+     A: "Let's schedule the review in Q3."
+     B: "Okay?"
+     ->  no warning
+
+d  the participants state their calendars
+     A: "Let's schedule the review in Q3."
+     B: "For me that is finance Q3, November through January."
+     A: "I am using project Q3, July through September."
+     ->  contextual risk at turn 2 (term repeated): A 2026-09-15, B 2026-11-15
+
+e  other wording of the proposal
+     A: "Let us use Q3 for the review."
+     B: "Okay."
+     ->  no warning
+
+f  wording used in the unit test
+     A: "We need to choose the review date. Let us use Q3."
+     B: "Okay."
+     ->  contextual risk at turn 2 (implicit acknowledgment): A 2026-09-15, B 2026-11-15
+
+Timing, with the risk case continued for three more turns (A: "I will send the invitation."; then
+both state their calendars, B first at turn 4): the first warning is at turn 2, 2 turns before the
+first explicit statement.
+
+What decides the outcome: the check is a keyword rule. It fires only when the proposal contains one
+of these expressions: schedule, book, plan, set, hold, confirm, choose the review date. Variant e
+contains none of them; variant f contains the last.
+The strict procedure is not run here, because it needs model calls. Its instructions to the model
+stages state that a bare acknowledgement is not support in a participant's own words, and the code
+keeps a reading only when the separate check confirms its support.
+
+====================================================================================================
+READING THE EXHIBITS
+====================================================================================================
+- The exhibits are single cases chosen to show behaviour. They are not a measure of accuracy: no
+  adjudicated reference labels exist yet.
+- Exhibits 1 and 2 use real dialogue and saved model replies. Exhibits 3 and 4 use constructed
+  dialogue, and in exhibit 3 the input of the rule is supplied by hand.
+- The context check is a keyword rule. It raised 1 warning over the 40 saved episodes.
+- The strict label and the contextual risk are reported separately here. src/contextual_decision.py
+  itself writes POTENTIAL_MISMATCH into its combined status field whenever a warning fires.

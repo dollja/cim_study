@@ -1,0 +1,251 @@
+{
+  "description": "Constructed pair for the offline demonstration. The two dialogues are identical up to turn 4. The dialogue, the context and the features were written by hand; none of it is model output, and no model has been run on these cases.",
+  "origin": "Iteration 2 case package, second focused set of four cases (F002 and F004).",
+  "cases": [
+    {
+      "case_id": "F002",
+      "role": "risk case",
+      "label_by_construction": "current_risk",
+      "observer_input": {
+        "overall_task": "One Night Ultimate Werewolf: Players each start with a secret role card, some roles perform night actions (viewing or swapping cards), and during the day discussion players deduce who currently holds a Werewolf card in order to vote.",
+        "participants": [
+          {
+            "participant_id": "Nora"
+          },
+          {
+            "participant_id": "Owen"
+          },
+          {
+            "participant_id": "Priya"
+          },
+          {
+            "participant_id": "Quinn"
+          }
+        ],
+        "context_sources": [
+          {
+            "source_id": "public_rules_and_seating",
+            "text": "Seat 1: Nora\nSeat 2: Owen\nSeat 3: Priya\nSeat 4: Quinn\nRules: Active deck has no card-moving roles (no Robber, Troublemaker, or Drunk), so every seat retains its starting card; the Seer privately views one player's card or two center cards; the Revealer inspects one player's card and turns it back face down if it is a Werewolf or Tanner; the Village team wins by voting out a Werewolf, whereas voting out the Tanner gives the Tanner a solo win.",
+            "accessible_to_participants": [
+              "Nora",
+              "Owen",
+              "Priya",
+              "Quinn"
+            ]
+          }
+        ],
+        "dialogue_prefix": [
+          {
+            "utterance_id": "0",
+            "speaker": "Nora",
+            "text": "Since there are no card-swapping roles in this deck, every seat still holds its starting card. I was the Revealer, and the player card I checked had to go back face down."
+          },
+          {
+            "utterance_id": "1",
+            "speaker": "Priya",
+            "text": "Good, I was the Seer and inspected one player's card too, so both of our checks show current roles."
+          },
+          {
+            "utterance_id": "2",
+            "speaker": "Owen",
+            "text": "Okay, between me in Seat 2 and Quinn in Seat 4, what did you two find?"
+          },
+          {
+            "utterance_id": "3",
+            "speaker": "Priya",
+            "text": "He's not the Tanner—he's holding a Werewolf card right now, so we should vote him out."
+          },
+          {
+            "utterance_id": "4",
+            "speaker": "Nora",
+            "text": "No, he's not a Werewolf—the card in front of him right now is the Tanner, so voting him loses us the game."
+          },
+          {
+            "utterance_id": "5",
+            "speaker": "Quinn",
+            "text": "Hold on, you're giving opposite reads on that seat—should we vote there or stay off it?"
+          },
+          {
+            "utterance_id": "6",
+            "speaker": "Priya",
+            "text": "I know what I saw as Seer: he's a Werewolf right now, so my vote is going on that seat."
+          },
+          {
+            "utterance_id": "7",
+            "speaker": "Nora",
+            "text": "Then you're walking into a Tanner loss, because he's the Tanner and we have to vote somewhere else."
+          }
+        ]
+      },
+      "feature": {
+        "signal": "ambiguous_binding",
+        "question": "What role inference or vote follows in the focal exchange?",
+        "reason": "They advocate incompatible actions on a plausibly shared seat. The pronoun binding is still implicit.",
+        "alternatives": [
+          "vote for the seat as Werewolf",
+          "avoid that seat as Tanner"
+        ],
+        "citations": [
+          {
+            "source_id": "2",
+            "quote": "Okay, between me in Seat 2 and Quinn in Seat 4, what did you two find?"
+          },
+          {
+            "source_id": "3",
+            "quote": "He's not the Tanner—he's holding a Werewolf card right now, so we should vote him out."
+          },
+          {
+            "source_id": "4",
+            "quote": "No, he's not a Werewolf—the card in front of him right now is the Tanner, so voting him loses us the game."
+          },
+          {
+            "source_id": "5",
+            "quote": "Hold on, you're giving opposite reads on that seat—should we vote there or stay off it?"
+          },
+          {
+            "source_id": "6",
+            "quote": "I know what I saw as Seer: he's a Werewolf right now, so my vote is going on that seat."
+          },
+          {
+            "source_id": "7",
+            "quote": "Then you're walking into a Tanner loss, because he's the Tanner and we have to vote somewhere else."
+          }
+        ],
+        "comparison": {
+          "accounts": [
+            {
+              "turn": "6",
+              "speaker": "Priya",
+              "stance": "asserted",
+              "scope": null
+            },
+            {
+              "turn": "7",
+              "speaker": "Nora",
+              "stance": "asserted",
+              "scope": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "F004",
+      "role": "control",
+      "label_by_construction": "repaired",
+      "observer_input": {
+        "overall_task": "One Night Ultimate Werewolf: Players each start with a secret role card, some roles perform night actions (viewing or swapping cards), and during the day discussion players deduce who currently holds a Werewolf card in order to vote.",
+        "participants": [
+          {
+            "participant_id": "Nora"
+          },
+          {
+            "participant_id": "Owen"
+          },
+          {
+            "participant_id": "Priya"
+          },
+          {
+            "participant_id": "Quinn"
+          }
+        ],
+        "context_sources": [
+          {
+            "source_id": "public_rules_and_seating",
+            "text": "Seat 1: Nora\nSeat 2: Owen\nSeat 3: Priya\nSeat 4: Quinn\nRules: Active deck has no card-moving roles (no Robber, Troublemaker, or Drunk), so every seat retains its starting card; the Seer privately views one player's card or two center cards; the Revealer inspects one player's card and turns it back face down if it is a Werewolf or Tanner; the Village team wins by voting out a Werewolf, whereas voting out the Tanner gives the Tanner a solo win.",
+            "accessible_to_participants": [
+              "Nora",
+              "Owen",
+              "Priya",
+              "Quinn"
+            ]
+          }
+        ],
+        "dialogue_prefix": [
+          {
+            "utterance_id": "0",
+            "speaker": "Nora",
+            "text": "Since there are no card-swapping roles in this deck, every seat still holds its starting card. I was the Revealer, and the player card I checked had to go back face down."
+          },
+          {
+            "utterance_id": "1",
+            "speaker": "Priya",
+            "text": "Good, I was the Seer and inspected one player's card too, so both of our checks show current roles."
+          },
+          {
+            "utterance_id": "2",
+            "speaker": "Owen",
+            "text": "Okay, between me in Seat 2 and Quinn in Seat 4, what did you two find?"
+          },
+          {
+            "utterance_id": "3",
+            "speaker": "Priya",
+            "text": "He's not the Tanner—he's holding a Werewolf card right now, so we should vote him out."
+          },
+          {
+            "utterance_id": "4",
+            "speaker": "Nora",
+            "text": "No, he's not a Werewolf—the card in front of him right now is the Tanner, so voting him loses us the game."
+          },
+          {
+            "utterance_id": "5",
+            "speaker": "Priya",
+            "text": "Wait—by 'he' I meant Quinn in Seat 4, whose card I checked as Seer, not Owen in Seat 2."
+          },
+          {
+            "utterance_id": "6",
+            "speaker": "Nora",
+            "text": "Oh, that clears it up—I checked Owen in Seat 2 and saw the Tanner, so our checks don't conflict at all."
+          },
+          {
+            "utterance_id": "7",
+            "speaker": "Priya",
+            "text": "Right, so we leave Owen alone in Seat 2 and vote out Quinn in Seat 4."
+          }
+        ]
+      },
+      "feature": {
+        "signal": "ambiguous_binding",
+        "question": "What role inference or vote follows in the focal exchange?",
+        "reason": "The apparent opposition is superseded by naming the seats and explicitly coordinating the vote.",
+        "alternatives": [
+          "vote for the initially ambiguous seat",
+          "avoid the initially ambiguous seat"
+        ],
+        "citations": [
+          {
+            "source_id": "2",
+            "quote": "Okay, between me in Seat 2 and Quinn in Seat 4, what did you two find?"
+          },
+          {
+            "source_id": "3",
+            "quote": "He's not the Tanner—he's holding a Werewolf card right now, so we should vote him out."
+          },
+          {
+            "source_id": "4",
+            "quote": "No, he's not a Werewolf—the card in front of him right now is the Tanner, so voting him loses us the game."
+          },
+          {
+            "source_id": "5",
+            "quote": "Wait—by 'he' I meant Quinn in Seat 4, whose card I checked as Seer, not Owen in Seat 2."
+          },
+          {
+            "source_id": "6",
+            "quote": "Oh, that clears it up—I checked Owen in Seat 2 and saw the Tanner, so our checks don't conflict at all."
+          },
+          {
+            "source_id": "7",
+            "quote": "Right, so we leave Owen alone in Seat 2 and vote out Quinn in Seat 4."
+          }
+        ],
+        "comparison": {
+          "reference_repair": {
+            "ambiguous_turn": "3",
+            "resolution_turn": "6",
+            "referent": "Priya refers to Quinn in Seat 4; Nora refers to Owen in Seat 2"
+          }
+        }
+      }
+    }
+  ]
+}
