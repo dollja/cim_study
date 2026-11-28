@@ -19,16 +19,18 @@ potential mismatch, aligned, or unresolved.
 | `src/report_results.py` | Summarises a run and scores it against a reference register |
 | `src/review_agreement.py` | Agreement between two reviewers' label files |
 | `src/build_set_a.py` | Builds the Set A input sets from the selector's case package |
+| `src/contextual_decision.py`, `src/risk_policy.py`, `src/manual_decision.py` | Added with revision 0.7, beside the strict procedure: a context check, a decision rule on supplied features, and a comparison of supplied claims |
 | `config/RUN_CONFIG.json` | Model, decoding settings, prompt revision and budget ceiling |
 | `data/inputs/` | Frozen input sets (cases exactly as given to the model, with manifests) |
 | `data/reviews/` | Reviewer forms and the labels collected with them |
 | `data/provenance/` | Records of context verification and case selection for the first input set |
 | `data/context/` | Landmark lists confirmed after the first input set (map pair m2) |
+| `data/demonstration/` | Constructed pair of dialogues used by the offline demonstration |
 | `runs/<run>/<case>/` | Model outputs: one request, response and transport record per stage, and `prediction.json` |
-| `results/` | Run configuration, case order, call ledger, cost record and reviewer agreement |
+| `results/` | Run configuration, case order, call ledger, cost record and reviewer agreement; the offline replay and demonstration records |
 | `tests/` | Unit tests (constructed data only; no model calls) |
 | `docs/` | Method description |
-| `scripts/` | Helper for storing the API key on Windows |
+| `scripts/` | Helper for storing the API key on Windows; offline replay of the saved replies; offline demonstration |
 
 ## Case sets
 
@@ -86,6 +88,26 @@ and logged. Spending across all runs is limited by `total_authorized_ceiling_usd
 Model outputs are not deterministic, so a new run reproduces the procedure, not necessarily the
 same labels.
 
+**Before starting a model run on revision 0.7.** The runner keeps a separate run pointer for each
+prompt revision. On this revision `--status` therefore reports that no run is prepared, and the
+runner without `--status` or `--prepare` prepares and starts a new run of the default input set.
+Run it with `--prepare` first and check the scheduled cases.
+
+### Offline replay and demonstration
+
+```
+python scripts/replay_archived.py --output results/replay_v07.json   # re-evaluate the saved replies
+python scripts/demonstration.py                                      # print four exhibits
+```
+
+Neither command calls a model or needs an API key. The first passes the saved replies of both
+runs through the current code. The second re-evaluates two real cases from their saved replies
+(a strict abstention and a qualified warning) and runs two constructed cases (a repaired
+reference and an acknowledgement under two calendars). `results/demonstration_v07.txt` is its
+saved output, and running it again reproduces that file. In the constructed repair pair the input
+of the decision rule was written by hand; the exhibits show behaviour and are not a measure of
+accuracy.
+
 ## Configuration
 
 | Setting | Value |
@@ -105,7 +127,19 @@ none a mismatch. The set contains no case reviewed as a mismatch, so recall cann
 
 **Set A, human review** (`results/review_agreement_setA.json`). Two reviewers labelled the 20
 cases independently with the same form. They agree on 8 of 20 (Cohen's kappa −0.02) and on no
-mismatch case; 12 cases await adjudication. The archived Set A model run returned unresolved for all 20 cases. The eight paired controls were scheduled and have no saved predictions.
+mismatch case; 12 cases await adjudication.
+
+**Set A, model run** (`runs/20261123T054612481481Z_strictS_gpt54_sync_v1`). The procedure returned
+*unresolved* for all 20 cases. Across the cases the model tested 149 hypotheses: 147 unresolved,
+2 aligned, none a mismatch. The eight paired controls were scheduled and have no saved
+predictions.
+
+**Both sets, replayed with revision 0.7** (`results/replay_v07.json`). The saved replies were
+re-evaluated offline with the revised code; no model was called. All 40 cases remain
+*unresolved*, and no candidate or hypothesis changes status. 71 of the 285 hypotheses are set
+aside because their subtask does not belong to the task of the case (32 in Set B, 39 in Set A).
+The context check raises one warning, on Set A MT-02. This applies the new code to the old
+replies; the revised prompts have not been run.
 
 ## Outputs
 
