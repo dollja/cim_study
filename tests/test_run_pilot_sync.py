@@ -332,7 +332,7 @@ class SyncRunnerTests(unittest.TestCase):
             first = sync.POINTER
             sync.use_input_set('SET_B')
             self.assertEqual(sync.FREEZE, Path('data/inputs/SET_B'))
-            self.assertEqual(sync.POINTER, Path('results/current_run_SET_B.json'))
+            self.assertEqual(sync.POINTER, Path(f'results/current_run_SET_B_{sync.pilot.VERSION}.json'))
             self.assertNotEqual(sync.POINTER, first)
             for bad in ('MISSING', '../SET_B'):
                 with self.assertRaises(ValueError):

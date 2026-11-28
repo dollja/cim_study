@@ -7,7 +7,7 @@
     "json_mode": false,
     "temperature": "provider_default"
   },
-  "prompt_revision": "cim-current-pilot-0.5",
+  "prompt_revision": "cim-current-pilot-0.7",
   "evidence_tier": "S",
   "openai_project_id": "proj_D1V5mR4ljnlYIEDSt2nNan4B",
   "service_tier": "default",

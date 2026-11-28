@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from datetime import date, datetime, timezone
 
-VERSION = "cim-current-pilot-0.5"
+VERSION = "cim-current-pilot-0.7"
 EVIDENCE_TIER = "S"
 STATUSES = ["ALIGNED", "POTENTIAL_MISMATCH", "UNRESOLVED",
             "NO_SUPPORTED_CANDIDATE", "PROCESSING_FAILURE"]
@@ -19,7 +19,20 @@ ALLOWED = {"overall_task", "participants", "context_sources", "dialogue_prefix"}
 ROOT_TYPES = {"SAYS", "INSTRUCTS", "ENDORSES"}
 LINK_TYPES = {"COREF", "LOCAL_DEF", "MAP_FACT"}
 SUPPORT_JUDGMENTS = {"supported", "contradicted", "undetermined"}
-SUBTASKS = {"anchor", "route", "checkpoint", "holder", "target", "review_date", "outside"}
+SUBTASKS = {"anchor", "route", "checkpoint", "holder", "role_claim", "target", "review_date", "outside"}
+
+
+DOMAIN_SUBTASKS = {
+    "map_inventory": {"anchor", "route", "checkpoint"},
+    "game_rules": {"holder", "role_claim", "target"},
+    "schedule": {"review_date"},
+}
+
+
+def admissible_subtasks(view):
+    domains = {source.get("adapter", {}).get("kind") for source in view["context_sources"]}
+    supported = set().union(*(DOMAIN_SUBTASKS.get(kind, set()) for kind in domains))
+    return supported | {"outside"} if supported else SUBTASKS
 
 def strict_json(text):
     """Reject ambiguous keys and non-JSON constants without repairing a response."""
@@ -99,13 +112,15 @@ def check_view(v):
         if "adapter" in src:
             adapter = src["adapter"]
             fields = {
-                "map_inventory": {"kind", "review_status", "entities"},
+                "map_inventory": {"kind", "review_status", "entities", "inventory_complete"},
                 "game_rules": {"kind", "review_status", "roles"},
                 "schedule": {"kind", "review_status", "rule", "intervals", "available_dates"},
             }.get(adapter.get("kind"))
             if fields is None or not set(adapter).issubset(fields):
                 raise ValueError("Adapter contains undeclared facts or review annotations.")
             if adapter["kind"] == "map_inventory":
+                if "inventory_complete" in adapter and type(adapter["inventory_complete"]) is not bool:
+                    raise ValueError("Map inventory completeness must be a boolean.")
                 for entity in adapter["entities"]:
                     if not set(entity).issubset({"id", "label", "class_id", "description"}):
                         raise ValueError("Map entities cannot carry interpretation selections or review fields.")
@@ -135,6 +150,16 @@ def valid_quote(q, src):
             and isinstance(q.get("quote"), str) and bool(q["quote"])
             and q["quote"] in src[q["source_id"]]["text"])
 
+def resolve_discovery_quote(citation, source_table):
+    if isinstance(citation, dict) and "quote" not in citation:
+        source = source_table.get(citation.get("source_id"))
+        start, end = citation.get("start"), citation.get("end")
+        if (source is not None and type(start) is int and type(end) is int
+                and 0 <= start < end <= len(source["text"])):
+            citation["quote"] = source["text"][start:end]
+    return valid_quote(citation, source_table)
+
+
 def validate_discovery(d, v):
     if not isinstance(d, dict):
         raise ValueError("F1/F2 response must be a JSON object.")
@@ -151,7 +176,7 @@ def validate_discovery(d, v):
         pair = c["participant_pair"]
         if len(pair) != 2 or len(set(pair)) != 2 or not set(pair).issubset(people):
             raise ValueError("Invalid focal pair.")
-        if not c["focus_spans"] or not all(valid_quote(q, src) for q in c["focus_spans"]):
+        if not c["focus_spans"] or not all(resolve_discovery_quote(q, src) for q in c["focus_spans"]):
             raise ValueError("Focus spans must quote the observed prefix/context exactly.")
         if not 1 <= len(c["hypotheses"]) <= 3:
             raise ValueError("One to three hypotheses required per candidate.")
@@ -160,7 +185,7 @@ def validate_discovery(d, v):
             if h["id"] in hids or h["subtask"] not in SUBTASKS or not h["event_id"]:
                 raise ValueError("Invalid hypothesis.")
             hids.add(h["id"])
-            if not h["scope_evidence"] or not all(valid_quote(q, src) for q in h["scope_evidence"]):
+            if not h["scope_evidence"] or not all(resolve_discovery_quote(q, src) for q in h["scope_evidence"]):
                 raise ValueError("Exact scope evidence is required.")
     if not isinstance(d.get("overflow"), bool):
         raise ValueError("F1/F2 must explicitly report overflow.")
@@ -232,8 +257,9 @@ def retain(v, p, h, readings, attribution, verification):
         raise ValueError("Support check must cover each update exactly once.")
     blocked = bool(verification["unresolved_scope"] or attribution["unresolved_scope"])
     withdrawn = set()
+    admitted_paths = valid_paths.copy()
     for u in sorted(updates, key=lambda u: src.get(u["source"]["source_id"], {}).get("index", -1)):
-        target = all_paths.get(u["target_path_id"])
+        target = admitted_paths.get(u["target_path_id"])
         good = (target is not None and u["action"] in {"CORRECTS", "WITHDRAWS"}
                 and valid_quote(u["source"], src)
                 and src[u["source"]["source_id"]].get("speaker") == p
@@ -318,6 +344,14 @@ def task(v, p, h, x):
         if a["target"] not in players or a["act"] not in {"accuse", "vote"}:
             return None
         return ("Target", event, a["act"], a["target"])
+    if typ == "role_claim":
+        rules = [c for c in adapters if c["kind"] == "game_rules"]
+        if (len(rules) != 1 or not all(label(a.get(k)) for k in ("player", "role", "phase"))
+                or a["player"] not in players or a["role"] not in rules[0]["roles"]
+                or a["phase"] not in {"before", "after"} or type(a.get("affirmed")) is not bool
+                or a.get("stance") != "asserted"):
+            return None
+        return ("RoleClaim", event, a["player"], a["phase"], a["role"], a["affirmed"])
     if typ == "holder":
         rules = [c for c in adapters if c["kind"] == "game_rules"]
         if len(rules) != 1 or not all(label(a.get(k)) for k in ("role", "phase", "premise_branch")):
@@ -327,10 +361,13 @@ def task(v, p, h, x):
         if a.get("mode") == "reported":
             who = a.get("holder")
         elif a.get("mode") == "swap":
-            if not a.get("order_resolved") or not a.get("no_later_movement"):
+            if a.get("order_resolved") is not True or a.get("no_later_movement") is not True:
                 return None
-            state, moves = a.get("initial_state", {}), a.get("moves", [])
-            if not isinstance(state, dict) or not isinstance(moves, list):
+            state = a.get("initial_state")
+            moves = a.get("moves", a.get("ordered_moves"))
+            if "moves" in a and "ordered_moves" in a and a["moves"] != a["ordered_moves"]:
+                return None
+            if not isinstance(state, dict) or not isinstance(moves, list) or not moves:
                 return None
             state = dict(state)
             if not set(state).issubset(players):
@@ -377,6 +414,45 @@ def alternatives_block(supported_outputs, unresolved_outputs):
     return bool(unresolved_outputs) and (None in unresolved_outputs
                                          or not unresolved_outputs.issubset(supported_outputs))
 
+
+
+def compare_role_claims(left, right, blocked):
+    if blocked or not left or not right or None in left | right:
+        return "UNRESOLVED"
+    if len({claim[2:4] for claim in left | right}) != 1:
+        return "UNRESOLVED"
+    if left == right and len(left) == 1:
+        return "ALIGNED"
+    for a in left:
+        for b in right:
+            same_role = a[4] == b[4]
+            conflict = (same_role and a[5] != b[5]) or (not same_role and a[5] and b[5])
+            if not conflict:
+                return "UNRESOLVED"
+    return "POTENTIAL_MISMATCH"
+
+
+def unavailable_map_reading(view, participant, hypothesis, reading):
+    """Exclude only a known correspondence absent from a complete admitted map."""
+    if hypothesis["subtask"] not in {"anchor", "route", "checkpoint"}:
+        return False
+    maps = [s["adapter"] for s in view["context_sources"]
+            if participant in s["accessible_to_participants"]
+            and s.get("adapter", {}).get("kind") == "map_inventory"]
+    arguments = reading["arguments"]
+    anchor_class = arguments.get("anchor_class")
+    if arguments.get("event_id") != hypothesis["event_id"] or not label(anchor_class):
+        return False
+    known_class = any(
+        e.get("class_id") == anchor_class
+        for source in view["context_sources"]
+        if source.get("adapter", {}).get("kind") == "map_inventory"
+        for e in source["adapter"]["entities"]
+    )
+    return (len(maps) == 1 and maps[0].get("inventory_complete") is True
+            and known_class
+            and all(e.get("class_id") != anchor_class for e in maps[0]["entities"]))
+
 def evaluate_hypothesis(v, c, h, r, records, checks):
     validate_readings(r)
     by_id = {x["id"]: x for x in r["readings"]}
@@ -385,6 +461,11 @@ def evaluate_hypothesis(v, c, h, r, records, checks):
     for p in c["participant_pair"]:
         kept = retain(v, p, h, r["readings"], records[p], checks[p])
         gx = {task(v, p, h, by_id[x]) for x in kept["X"]}
+        unavailable = [x for x in kept["Q"] if unavailable_map_reading(v, p, h, by_id[x])]
+        for rid in unavailable:
+            kept["Q"].remove(rid)
+            kept["excluded"].append(rid)
+            kept["validation_findings"].append({"reading_id": rid, "reason": "absent_from_complete_map"})
         gq = {task(v, p, h, by_id[x]) for x in kept["Q"]}
         # An unresolved reading that maps only to already retained outcomes
         # cannot change the consequence set, even when G has multiple members.
@@ -399,10 +480,8 @@ def evaluate_hypothesis(v, c, h, r, records, checks):
         blocked |= len({(g[2], g[4], g[5]) for g in all_outputs}) > 1
     if h["subtask"] == "target":
         blocked |= len({g[2] for g in all_outputs}) > 1
-    result = compare(set(map(tuple, (g for g in participants[a]["G"] if g is not None))) |
-                     ({None} if None in participants[a]["G"] else set()),
-                     set(map(tuple, (g for g in participants[b]["G"] if g is not None))) |
-                     ({None} if None in participants[b]["G"] else set()), blocked)
+    comparator = compare_role_claims if h["subtask"] == "role_claim" else compare
+    result = comparator(set(participants[a]["G"]), set(participants[b]["G"]), blocked)
     return {"hypothesis": h, "status": result, "participants": participants,
             "blocking_uncertainty": bool(blocked)}
 
@@ -412,10 +491,19 @@ DISCOVERY_SCHEMA = {
       "hypotheses": [{"id": "h1", "subtask": "route", "event_id": "e1",
         "scope_evidence": [{"source_id": "t1", "quote": "exact substring"}]}]}],
     "overflow": False}
-READINGS_SCHEMA = {"readings": [{"id": "x1", "paraphrase": "meaning, not a task question",
-                                 "arguments": {"event_id": "e1", "anchor_class": "shared-correspondence-id",
-                                               "anchor_ids": {"A": "map-A-local-entity-id", "B": "map-B-local-entity-id"},
-                                               "relation": "below"}}], "incomplete": False}
+MAP_ARGUMENTS = {"anchor_class": "shared-correspondence-id",
+                 "anchor_ids": {"A": "map-A-local-entity-id", "B": "map-B-local-entity-id"}}
+READING_ARGUMENT_EXAMPLES = {
+    "anchor": MAP_ARGUMENTS,
+    "checkpoint": MAP_ARGUMENTS,
+    "route": {**MAP_ARGUMENTS, "relation": "below"},
+    "role_claim": {"player": "player being discussed", "role": "Werewolf",
+                   "phase": "after", "affirmed": True, "stance": "asserted"},
+    "holder": {"mode": "reported", "holder": "player ID", "role": "Werewolf",
+               "phase": "after", "premise_branch": "p1"},
+    "target": {"act": "accuse", "target": "player ID"},
+    "review_date": {"interval_id": "schedule interval ID"},
+}
 ATTRIBUTION_SCHEMA = {"records": [{"reading_id": "x1", "judgment": "supported",
     "paths": [{"id": "path1", "root_type": "SAYS", "root": {"source_id": "t1", "quote": "exact words"},
                "scope_id": "e1", "links": [{"relation": "MAP_FACT", "source_id": "mapA", "quote": "exact words"}]}]}],
@@ -438,8 +526,18 @@ INSTRUCTIONS = {
  "F12": """Infer up to three candidate consequence questions from the unmarked prefix.
 Infer two focal participants for each. For each candidate propose one to three alternative
 local-subtask hypotheses and source-supported event scope. Do not silently combine different
-route steps or phases. Subtasks: anchor, route, checkpoint, holder, target, review_date, outside.
+route steps or phases. Use only the supplied admissible_subtasks.
+anchor: identify a landmark; route: specify a relation or movement relative to a landmark;
+checkpoint: identify a progress marker; holder: identify the holder of a particular card role;
+role_claim: compare what role a named player holds at a specified phase, including explicit
+affirmation and denial. The focal pair is the two people making the claims, even when a
+third player is their common subject. Prioritize direct contradictions about that same
+subject and phase. Keep questions and conditional premises distinct from assertions.
+target: identify the target of an accusation or vote; review_date: choose a date;
+outside: the question is outside the supported task functions.
 Return no candidates when none is supported. Record overflow if more than three are found.
+For discovery citations, use an exact quote, or source_id plus zero-based start and
+exclusive end character offsets into source text. Omit quote if using offsets.
 No focus span, reference label or local-subtask answer has been supplied.""",
  "F3": """Propose a shared set of plausible meanings BEFORE attributing them to speakers.
 Return exactly two top-level fields: readings (an array) and incomplete (a boolean).
@@ -449,11 +547,19 @@ or hypothesis evaluations; participant attribution is a separate later stage.
 Use map-local entity IDs exactly as present in accessible inventories; keep duplicates separate.
 Include plausible alternatives, not only the most likely answer. Mark incomplete when the
 candidate space cannot be adequately represented. Arguments use the supplied hypothesis event_id.
+Role claim: player is the person whose role is described, phase is before or after,
+and affirmed is a JSON boolean (false for an explicit denial of the named role).
+Set stance to asserted for a present commitment at the cutoff, or conditional,
+tentative, or superseded as applicable. A question alone does not assert its premise.
+An explicit denial is a positive reading about what the speaker denies.
 Map: anchor_class plus anchor_ids mapping participant IDs to corresponding map-local
 entity IDs (null where absent), and relation where required. This lets equivalent local
 names share one meaning. Never fabricate a correspondence. Schedule: interval_id.
-Holder: mode reported (holder) or swap (initial_state, ordered moves {operation:swap,a,b},
-order_resolved, no_later_movement); both include role, phase, premise_branch.
+Holder: mode reported (holder) or swap (initial_state, moves: a nonempty array of {operation:swap,a,b} in order,
+order_resolved and no_later_movement: JSON booleans); use the exact key moves.
+Both modes include role, phase, and premise_branch. Use the same short premise_branch ID
+for readings conditional on the same reported events. Use distinct IDs for incompatible
+premises. Do not use prose as the ID.
 Target: target participant ID and act accuse/vote. Unknown arguments are null.
 All operation premises, order and time claims require participant support at F4.""",
  "F4": """For this participant, assess EVERY reading as supported, contradicted or undetermined.
@@ -464,6 +570,9 @@ COREF, LOCAL_DEF and MAP_FACT are the only continuation links in this pilot cont
 If another relation is necessary, leave the reading undetermined.
 Use exact participant-accessible citations and the hypothesis event_id as scope_id.
 Check all arguments (referent, relation, event, phase, operations) rather than only the noun.
+For role claims, support the exact affirmative or negative claim expressed by this speaker.
+An incompatible asserted role or an explicit denial of the same role contradicts a reading.
+Do not treat a conditional premise, a question, or a superseded claim as an assertion.
 Record corrections/withdrawals as updates:
 {id,action:CORRECTS|WITHDRAWS,source:{source_id,quote},target_path_id,scope_id}.
 A corrected new reading needs its own path. Preserve the old path for the update target.
@@ -483,6 +592,8 @@ Recheck the cited original
 evidence and full participant-accessible prefix. Do not accept the first answer just because it
 sounds plausible. Verify speaker ownership, assertion versus attribution, unique referent binding,
 same route step/event/phase, every task argument, and explicit support for operations/order.
+For role claims, independently check the role subject, polarity, and whether it was asserted
+rather than posed as a question, conditional premise, or superseded belief.
 For ENDORSES require an explicit paraphrase/endorsement of uniquely identified content.
 Report supported/contradicted/undetermined per reading and per path. Check each update target,
 same speaker/scope, and timing separately. Bare 'okay' with no grounded meaning is insufficient.
@@ -493,8 +604,14 @@ class AwaitResponse(Exception):
     pass
 
 def request(run, step, stage, payload):
-    schema = {"F12": DISCOVERY_SCHEMA, "F3": READINGS_SCHEMA,
-              "F4": ATTRIBUTION_SCHEMA, "CHECK": CHECK_SCHEMA}[stage]
+    if stage == "F3":
+        hypothesis = payload["hypothesis"]
+        arguments = READING_ARGUMENT_EXAMPLES.get(hypothesis["subtask"], {})
+        schema = {"readings": [{"id": "x1", "paraphrase": "meaning, not a task question",
+                                "arguments": {"event_id": hypothesis["event_id"], **arguments}}],
+                  "incomplete": False}
+    else:
+        schema = {"F12": DISCOVERY_SCHEMA, "F4": ATTRIBUTION_SCHEMA, "CHECK": CHECK_SCHEMA}[stage]
     req = {"stage": stage, "messages": [
       {"role": "system", "content": COMMON + INSTRUCTIONS[stage]},
       {"role": "user", "content": json.dumps({"required_shape_example": schema, "input": payload},
@@ -543,12 +660,18 @@ def advance(case_path, run_path, model_id, origin):
     if (run / "prediction.json").exists():
         return read(run / "prediction.json")
     try:
-        d = request(run, "01_discovery", "F12", {"observer_input": v})
+        allowed = admissible_subtasks(v)
+        d = request(run, "01_discovery", "F12",
+                    {"observer_input": v, "admissible_subtasks": sorted(allowed)})
         validate_discovery(d, v)
         results = []
         for ci, c in enumerate(d["candidates"], 1):
             traces = []
+            skipped = []
             for hi, h in enumerate(c["hypotheses"], 1):
+                if h["subtask"] not in allowed:
+                    skipped.append(h)
+                    continue
                 stem = f"c{ci:02}_h{hi:02}"
                 r = request(run, stem + "_F3", "F3", {"observer_input": v, "candidate": c, "hypothesis": h})
                 validate_readings(r)
@@ -563,7 +686,7 @@ def advance(case_path, run_path, model_id, origin):
             labels = {t["status"] for t in traces}
             label = next(iter(labels)) if len(labels) == 1 else "UNRESOLVED"
             results.append({"candidate_id": c["id"], "focus_spans": c["focus_spans"],
-                            "status": label, "hypotheses": traces})
+                            "status": label, "hypotheses": traces, "out_of_domain_hypotheses": skipped})
         # This is a prefix-level any-warning display, not a focal-chain accuracy score.
         if any(c["status"] == "POTENTIAL_MISMATCH" for c in results):
             status = "POTENTIAL_MISMATCH"

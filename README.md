@@ -35,7 +35,7 @@ potential mismatch, aligned, or unresolved.
 | Set | Cases | Input set | Reviewer form | Status |
 |---|---|---|---|---|
 | B | 20 (10 Map Task, 10 Werewolf), each cut at the first response to a focal utterance | `data/inputs/CIM_INPUTS_20261113_V1` | `data/reviews/forms/reviewer_interface_setB.html` | Model run complete; one initial review |
-| A | 20 (10 Map Task, 10 Werewolf), balanced across the three labels by the selector, with 8 paired controls | `data/inputs/CIM_INPUTS_20261121_SETA_V1` (20 cases) and `..._SETA_CONTROLS_V1` (8 controls) | `data/reviews/forms/reviewer_interface.html` | Two independent reviews collected; adjudication and model run pending |
+| A | 20 (10 Map Task, 10 Werewolf), balanced across the three labels by the selector, with 8 paired controls | `data/inputs/CIM_INPUTS_20261121_SETA_V1` (20 cases) and `..._SETA_CONTROLS_V1` (8 controls) | `data/reviews/forms/reviewer_interface.html` | Two independent reviews collected; model run complete; adjudication pending |
 
 `data/README.md` describes the files in each set and where the source data come from.
 
@@ -93,7 +93,7 @@ same labels.
 | Model | `gpt-5.4-2026-03-05` |
 | Reasoning effort | medium |
 | Maximum output tokens | 8192 |
-| Prompt revision | `cim-current-pilot-0.5` |
+| Prompt revision | `cim-current-pilot-0.7` (saved pilot runs used 0.5) |
 | Interface | OpenAI Responses API, one streamed call per stage |
 
 ## Results to date
@@ -105,7 +105,7 @@ none a mismatch. The set contains no case reviewed as a mismatch, so recall cann
 
 **Set A, human review** (`results/review_agreement_setA.json`). Two reviewers labelled the 20
 cases independently with the same form. They agree on 8 of 20 (Cohen's kappa −0.02) and on no
-mismatch case; 12 cases await adjudication. The model has not been run on Set A.
+mismatch case; 12 cases await adjudication. The archived Set A model run returned unresolved for all 20 cases. The eight paired controls were scheduled and have no saved predictions.
 
 ## Outputs
 
@@ -130,3 +130,126 @@ case's `superseded/` folder.
 - Four Set B cases first ended in a processing failure and were evaluated again after a repair to
   the rule-based stage and the runner. Prompts, cases and comparison rules were not changed, and
   the 16 cases completed earlier give identical results under the repaired code.
+
+## Context-based warning replay
+
+Use the optional context decision pass with an observer input and its saved strict prediction.
+
+```text
+python src/contextual_decision.py observer_input.json --strict-prediction prediction.json
+```
+
+The pass checks the input hash, preserves the strict label, and adds a separately traced
+`POTENTIAL_MISMATCH` when participant-specific context supports different task consequences.
+The map rule looks for an instruction with a uniquely named local landmark, an explicit report
+that it is unavailable, and a nearby naming response whose landmark resolves uniquely on the
+follower's map. The calendar rule resolves a shared term such as Q3 against each participant's
+verified schedule when they both use that term in a local scheduling exchange. Each finding
+includes the turn IDs, context source IDs, consequences, and the inference it depends on.
+The included rules cover these exchange patterns. They provide hypotheses about interpretation
+and leave the strict evidence policy in place.
+
+### Strict pilot revision 0.6
+
+Discovery receives readable subtask descriptions and an allowlist derived from the
+verified adapter kinds. Out-of-domain hypotheses are recorded in the prediction
+trace and omitted from candidate comparison. Supported alternatives and the
+`outside` hypothesis still participate in the existing unanimity rule.
+
+The swap adapter uses `moves` and accepts `ordered_moves` from archived replies.
+It requires a nonempty operation list and explicit Boolean premises. The prompt
+requests a shared stable branch ID when readings refer to the same reported
+events. Archived branch IDs remain unchanged. Corrections targeting inadmissible
+paths now produce an uncertainty finding.
+
+A known landmark that is absent from a participant's map can be removed from that
+participant's unresolved alternatives when the map explicitly declares
+`inventory_complete: true`. Frozen inventories were left untouched. An absent
+landmark never supplies positive evidence that a participant chose a substitute.
+
+New synchronous runs have revision-specific pointers. Previously recorded model
+responses can also be copied into a fresh run directory and passed through
+`src/pilot.py --origin manual_replay` for deterministic replay. This evaluates
+the new code on the old model responses. It does not evaluate the revised
+prompts with the provider.
+
+### Role claims in strict pilot revision 0.7
+
+The `role_claim` subtask compares public claims about the same player and
+game phase. It distinguishes two different asserted roles from an assertion
+and explicit denial of the same role. A question, conditional premise,
+tentative reading, superseded claim, different subject or different phase
+cannot by itself establish a mismatch. The speaker supplying a claim and
+the player whose role is discussed are separate fields.
+
+F3 receives an argument example specific to the discovered subtask. Discovery
+can also cite source text by zero-based character offsets (exclusive end);
+the validator materializes the quoted substring from the admitted source.
+Literal exact quotes remain supported. Semantic attribution is still checked
+by F4 and its separate verification call.
+
+### Decision-only evaluation with analyst-supplied evidence
+
+```text
+python src/manual_decision.py observer_input.json features.json
+```
+
+Supply a single scoped `question` and a list of `claims`. Each claim contains
+a speaker, stance, polarity, candidate values, grounding basis, and exact
+speaker-owned prefix citations. Use the same question only when its subject,
+game phase or route step is shared. Consolidate a speaker's revisions before
+comparison.
+
+The strict verdict requires incompatible, grounded commitments. Contextual risks
+and historical disagreements appear in the separate findings list. Overlapping
+role alternatives can indicate a certainty difference. Verified anchor claims
+use map correspondence IDs from each speaker's admitted inventory.
+Comparison of verified route geometry awaits a geometry adapter.
+
+### Early contextual warnings by dialogue prefix
+
+A short response such as “okay” or “好” can link a speaker to the immediately
+preceding scheduling proposal. For an unqualified proposal with one shared
+term, resolve that term separately against each participant’s admitted calendar
+and compare the resulting dates. A difference is a contextual risk. Explicit
+acceptance of a date is unnecessary. The trace records implicit uptake, the
+assumption about local calendar use, both source IDs, and the response at which
+the warning became observable.
+
+Record these features for future evidence extraction:
+
+- The shared question, event or route step and the expression that carries the ambiguity.
+- The speaker, addressee and reply link, with exact source spans and turn IDs.
+- Each participant’s relevant context, its source, and when it was available.
+  Map context needs local instance IDs, cross-map correspondence and geometry.
+  Game context needs public operations, ordering and role phase.
+- Possible per-participant interpretations and the consequence of each under the
+  task rules. Keep stance and ambiguity as evidence attributes.
+- Separately for scoring, record the proposal turn and the first explicit
+  divergence signal, plus a repair or action if observed. These labels are
+  withheld from warning generation.
+
+Replay detection on the prefix immediately preceding the explicit signal first,
+then examine shorter prefixes of that same exchange to find the first warning.
+Score lead time only against the explicit signal for the same proposal.
+Only supply context that would have been available before the evaluated turns.
+The current input represents fixed context for the entire prefix; time-varying
+context requires separate prefix inputs until source availability is modeled.
+
+```text
+python src/contextual_decision.py observer_input.json --timeline --proposal-turn t1 --explicit-signal-turn t5
+```
+
+### Focused risk-policy revision
+
+The high-sensitivity threshold remains 1. Supply optional `comparison`
+features to `risk_policy.py` when evidence supports a scope or repair check.
+`accounts` records a cited turn, its speaker, an optional normalized focal
+scope, and whether the account is asserted, inferred, or merely explored.
+Two participant-linked active accounts with a potentially shared scope can
+retain an alert. A known scope difference or joint exploration can suppress it.
+`reference_repair` links a cited ambiguous turn to a later resolution turn and
+referent. `shared_route` records a cited instruction and whether the shared
+anchor determines the same action. Legacy features remain replayable.
+The gates check supplied structured evidence. Language interpretation and
+route geometry still require reviewed extraction or a separate adapter.

@@ -3,7 +3,7 @@
 One ordinary streamed Responses call per stage: send, read the answer, save it.
 A call that returns nothing is sent again after a pause (the earlier output was
 never observed, so the retry is outcome-blind); every attempt is logged.
-Prompts, model, decoding and frozen inputs are those of cim-current-pilot-0.5.
+Run records are pinned to the current pilot prompt revision.
 
     python src/run_pilot_sync.py --prepare     fix the case list; no provider call
     python src/run_pilot_sync.py           run or resume
@@ -37,7 +37,7 @@ from verify_frozen_inputs import verify
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = Path('data/inputs')
 FREEZE = INPUTS / 'CIM_INPUTS_20261113_V1'
-POINTER = Path('results/current_run.json')
+POINTER = Path('results') / f'current_run_{pilot.VERSION}.json'
 BASE_CONFIG = Path('config/RUN_CONFIG.json')
 PRIOR_SPEND = Path('results/prior_spend.json')
 ENDPOINT = 'https://api.openai.com/v1/responses'
@@ -53,7 +53,7 @@ def use_input_set(name):
         raise ValueError('Unknown input set: ' + name)
     if INPUTS / name != FREEZE:
         FREEZE = INPUTS / name
-        POINTER = Path('results') / f'current_run_{name}.json'
+        POINTER = Path('results') / f'current_run_{name}_{pilot.VERSION}.json'
 
 
 class StopRun(Exception):
@@ -461,7 +461,8 @@ def prepare(all_cases=False):
     active = first + ([c for c in cases if c in already] if all_cases else [])
     cfg = pilot.read(BASE_CONFIG)
     measured, unsettled = spend()
-    cfg.update(condition_id='CIM_STAGED_STRICT_S_V05_SYNC_V1', input_freeze_id=FREEZE.name,
+    cfg.update(condition_id='CIM_STAGED_STRICT_S_V07_SYNC_V1', input_freeze_id=FREEZE.name,
+               prompt_revision=pilot.VERSION,
                provider_or_runtime='OpenAI Responses API, synchronous streamed call with explicit project routing',
                transport_api='responses_sync_stream', transport_revision='runtime_sync_v1',
                sync_timeout_seconds=180, sync_recover_seconds=300, sync_poll_seconds=5,
