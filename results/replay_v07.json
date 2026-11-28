@@ -1,0 +1,962 @@
+[
+  {
+    "case": "MT01_q1ec1_r049",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 8
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 8
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "MT02_q1ec3_r012",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 4
+    },
+    "skipped": 2,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "MT03_q1ec4_r019",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7,
+      "ALIGNED": 1
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 7,
+      "ALIGNED": 1
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "MT04_q1ec5_r031",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "MT05_q1ec6_r053",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "skipped": 2,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "MT06_q1ec7_r022",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 4
+    },
+    "skipped": 2,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "MT07_q1ec8_r011",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 4
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "MT08_q1nc2_r052",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "MT09_q1nc3_r054",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "MT10_q1nc4_r044",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 8
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW01_WW01_r028",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 2
+    },
+    "skipped": 5,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW02_WW02_r040",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 3
+    },
+    "skipped": 6,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW03_WW03_r078",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "skipped": 3,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW04_WW04_r009",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 2
+    },
+    "new_candidates": {
+      "UNRESOLVED": 2
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 2
+    },
+    "skipped": 3,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW05_WW05_r039",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW06_WW06_r040",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW07_WW07_r099",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "ALIGNED": 1,
+      "UNRESOLVED": 5
+    },
+    "new_hypotheses": {
+      "ALIGNED": 1,
+      "UNRESOLVED": 4
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW08_WW08_r005",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 4
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 4
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW09_WW09_r059",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 4
+    },
+    "skipped": 3,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "WW10_WW10_r067",
+    "set": "B",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AMT01_q5nc2_l078",
+    "set": "A",
+    "reviewer_positive": true,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "skipped": 2,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AMT02_q5ec2_l083",
+    "set": "A",
+    "reviewer_positive": true,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "POTENTIAL_MISMATCH",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": [
+      {
+        "rule": "map_reference_substitution",
+        "level": "CONTEXTUAL_RISK",
+        "assumption": "The follower's naming response may propose a substitute anchor.",
+        "observable_at": "q5ec2.ln.083",
+        "dialogue_ids": [
+          "q5ec2.ln.078",
+          "q5ec2.ln.081",
+          "q5ec2.ln.083"
+        ],
+        "participants": [
+          {
+            "participant": "giver",
+            "context_source_id": "m9_giver_inventory",
+            "consequence": [
+              "Anchor",
+              "q5ec2.ln.078",
+              "m9_slate_mountain"
+            ]
+          },
+          {
+            "participant": "follower",
+            "context_source_id": "m9_follower_inventory",
+            "consequence": [
+              "Anchor",
+              "q5ec2.ln.078",
+              "m9_white_mountain"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case": "AMT03_q2nc4_l054",
+    "set": "A",
+    "reviewer_positive": true,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 8
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "skipped": 3,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AMT04_q1ec7_l106",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7,
+      "ALIGNED": 1
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 5,
+      "ALIGNED": 1
+    },
+    "skipped": 2,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AMT05_q1nc7_l045",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AMT06_q1ec2_l062",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 8
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AMT07_q6ec4_l053",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 8
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AMT08_q1ec1_l063",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AMT09_q5ec3_l108",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 8
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AMT10_q1nc8_l055",
+    "set": "A",
+    "reviewer_positive": true,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7,
+      "ALIGNED": 1
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 7,
+      "ALIGNED": 1
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW01_t060",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 3
+    },
+    "skipped": 3,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW02_t039",
+    "set": "A",
+    "reviewer_positive": true,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 4
+    },
+    "skipped": 5,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW03_t047",
+    "set": "A",
+    "reviewer_positive": true,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 2
+    },
+    "skipped": 3,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW04_t055",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 7
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 4
+    },
+    "skipped": 3,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW05_t084",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "skipped": 1,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW06_t043",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 6
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 2
+    },
+    "skipped": 4,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW07_t044",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 8
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 3
+    },
+    "skipped": 5,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW08_t072",
+    "set": "A",
+    "reviewer_positive": false,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW09_t042",
+    "set": "A",
+    "reviewer_positive": true,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 5
+    },
+    "skipped": 0,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  },
+  {
+    "case": "AWW10_t056",
+    "set": "A",
+    "reviewer_positive": true,
+    "baseline": "UNRESOLVED",
+    "repaired": "UNRESOLVED",
+    "combined": "UNRESOLVED",
+    "old_candidates": {
+      "UNRESOLVED": 3
+    },
+    "new_candidates": {
+      "UNRESOLVED": 3
+    },
+    "old_hypotheses": {
+      "UNRESOLVED": 9
+    },
+    "new_hypotheses": {
+      "UNRESOLVED": 4
+    },
+    "skipped": 5,
+    "changed_candidates": [],
+    "contextual_warnings": []
+  }
+]
