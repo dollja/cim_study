@@ -20,7 +20,8 @@ potential mismatch, aligned, or unresolved.
 | `src/review_agreement.py` | Agreement between two reviewers' label files |
 | `src/build_set_a.py` | Builds the Set A input sets from the selector's case package |
 | `src/contextual_decision.py`, `src/risk_policy.py`, `src/manual_decision.py` | Added with revision 0.7, beside the strict procedure: a context check, a decision rule on supplied features, and a comparison of supplied claims |
-| `config/RUN_CONFIG.json` | Model, decoding settings, prompt revision and budget ceiling |
+| `src/run_contrast.py` | Contrast cases: one model call that writes the feature record for `risk_policy.py`, one that gives a direct judgment, and scoring against a key. Written, not yet run |
+| `config/RUN_CONFIG.json` | Model, decoding settings and prompt revision |
 | `data/inputs/` | Frozen input sets (cases exactly as given to the model, with manifests) |
 | `data/reviews/` | Reviewer forms and the labels collected with them |
 | `data/provenance/` | Records of context verification and case selection for the first input set |
@@ -37,7 +38,7 @@ potential mismatch, aligned, or unresolved.
 | Set | Cases | Input set | Reviewer form | Status |
 |---|---|---|---|---|
 | B | 20 (10 Map Task, 10 Werewolf), each cut at the first response to a focal utterance | `data/inputs/CIM_INPUTS_20261113_V1` | `data/reviews/forms/reviewer_interface_setB.html` | Model run complete; one initial review |
-| A | 20 (10 Map Task, 10 Werewolf), balanced across the three labels by the selector, with 8 paired controls | `data/inputs/CIM_INPUTS_20261121_SETA_V1` (20 cases) and `..._SETA_CONTROLS_V1` (8 controls) | `data/reviews/forms/reviewer_interface.html` | Two independent reviews collected; model run complete; adjudication pending |
+| A | 20 (10 Map Task, 10 Werewolf), balanced across the three labels by the selector, with 8 paired controls | `data/inputs/CIM_INPUTS_20261121_SETA_V1` (20 cases) and `..._SETA_CONTROLS_V1` (8 controls) | `data/reviews/forms/reviewer_interface.html` | Two independent reviews collected; model run complete; differences reconciled by the first reviewer; independent adjudication pending |
 
 `data/README.md` describes the files in each set and where the source data come from.
 
@@ -82,8 +83,10 @@ runner and `--freeze data/inputs/<set>` to the verifier to work on Set A or its 
 The API key is read from the `OPENAI_API_KEY` environment variable; on Windows,
 `scripts/set_api_key.ps1` stores it through a hidden prompt. A run can be interrupted and
 restarted: completed stages are never sent again, and a call that returns no answer is repeated
-and logged. Spending across all runs is limited by `total_authorized_ceiling_usd` in
-`config/RUN_CONFIG.json`.
+and logged. Spending across all runs is limited by a ceiling that the operator sets in
+`config/LOCAL_BUDGET.json`, as `{"total_authorized_ceiling_usd": <amount>}`. That file stays on
+the operator's machine and is not part of the repository; without it the runner prepares and
+sends nothing. The saved pilot runs record the ceiling they ran under in their own configuration.
 
 Model outputs are not deterministic, so a new run reproduces the procedure, not necessarily the
 same labels.
@@ -108,6 +111,32 @@ saved output, and running it again reproduces that file. In the constructed repa
 of the decision rule was written by hand; the exhibits show behaviour and are not a measure of
 accuracy.
 
+### Contrast cases: automatic feature record and direct judgment
+
+A contrast case is a dialogue prefix cut at a fixed turn, with the context of each participant.
+Cases come in pairs: a risk case and a control that differs in one detail. A key file gives each
+case its pair and its reference label (`current_risk`, `equivalent` or `repaired`).
+
+```
+python src/run_contrast.py NAME --cases FILE [FILE ...] --prepare   # fix cases and prompts; no model call
+python src/run_contrast.py NAME --workers 4                         # run, or resume
+python src/run_contrast.py NAME --status                            # progress and cost
+python src/run_contrast.py NAME --score KEY [KEY ...]               # compare with the keys
+```
+
+Each case gets two calls on the same input. The first writes the feature record that
+`src/risk_policy.py` reads, and that rule, unchanged and at threshold 1, decides the warning. The
+second gives a direct yes or no. Neither call sees the other, the case identifier or the key. A
+reply that cannot be used is recorded as invalid and counted apart; nothing is repaired. The
+calls use the runner of the strict procedure, so they are logged in the same way and count
+against the same spending ceiling. `--score` reads the keys only when every scheduled case has
+a saved prediction, and writes `results/<run>/scored_results.json`.
+
+A case whose participant context is a map image is not scheduled, because the calls are text
+only; the preparation record lists every case left out and why. This step has not been run. The
+contrast collections used so far in this study also served to develop the decision rule, so
+results on them are development results.
+
 ## Configuration
 
 | Setting | Value |
@@ -127,7 +156,11 @@ none a mismatch. The set contains no case reviewed as a mismatch, so recall cann
 
 **Set A, human review** (`results/review_agreement_setA.json`). Two reviewers labelled the 20
 cases independently with the same form. They agree on 8 of 20 (Cohen's kappa −0.02) and on no
-mismatch case; 12 cases await adjudication.
+mismatch case. The first reviewer, who is the study author, then read the 12 disputed cases again
+with both earlier answers in view (`data/reviews/labels/adjudication_labels_setA.csv`), keeping
+the first label in 6 and taking the second reviewer's in 6. With that pass the 20 cases carry 6
+mismatch, 2 aligned and 12 unresolved labels. This reconciles the two reviews; it is not an
+independent adjudication, which is still to be done.
 
 **Set A, model run** (`runs/20261123T054612481481Z_strictS_gpt54_sync_v1`). The procedure returned
 *unresolved* for all 20 cases. Across the cases the model tested 149 hypotheses: 147 unresolved,

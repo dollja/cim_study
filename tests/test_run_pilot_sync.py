@@ -200,6 +200,23 @@ class SyncRunnerTests(unittest.TestCase):
             self.go(mock, cfg)
         self.assertEqual(mock.post_bodies, [])
 
+    def test_ceiling_left_empty_is_read_from_the_local_file(self):
+        cfg = dict(self.cfg, total_authorized_ceiling_usd=None)
+        Path('config').mkdir()
+        Path('config/LOCAL_BUDGET.json').write_text(json.dumps({'total_authorized_ceiling_usd': 0.01}))
+        self.assertEqual(sync.ceiling(cfg), 0.01)
+        self.assertEqual(sync.ceiling(self.cfg), 100.0)  # a figure in the run configuration is kept
+        mock = Provider([good()])
+        with self.assertRaises(sync.StopRun):
+            self.go(mock, cfg)
+        self.assertEqual(mock.post_bodies, [])
+
+    def test_no_ceiling_anywhere_stops_before_sending(self):
+        mock = Provider([good()])
+        with self.assertRaises(sync.StopRun):
+            self.go(mock, dict(self.cfg, total_authorized_ceiling_usd=None))
+        self.assertEqual(mock.post_bodies, [])
+
     def test_spend_uses_measured_cost_for_completions_and_reservation_otherwise(self):
         self.go(Provider([TimeoutError(), good()]))
         measured, unsettled = sync.spend()

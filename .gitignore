@@ -16,7 +16,10 @@ runs/**/*.sse
 .env
 .env.*
 
-# Working notes and advisor packages kept out of the repository
+# The operator's spending ceiling stays on the operator's machine
+config/LOCAL_BUDGET.json
+
+# Working notes and received packages kept out of the repository
 audit/
 
 # downloaded third-party corpora and code (not redistributed)

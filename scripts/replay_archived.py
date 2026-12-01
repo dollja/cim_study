@@ -22,7 +22,10 @@ for path in Path('data/reviews/labels').glob('setA_reviewer_*.csv'):
         positive.update(r['case_id'].replace('-', '') for r in csv.DictReader(stream)
                         if r['formal_label'] == 'potential_consequential_mismatch')
 rows = []
+ARCHIVED = 'cim-current-pilot-0.5'  # the replay covers the runs made with these prompts, not later runs
 for run in sorted(Path('runs').iterdir()):
+    if read(Path('results') / run.name / 'condition_configuration.json').get('prompt_revision') != ARCHIVED:
+        continue
     for path in sorted(run.glob('*/prediction.json')):
         original = read(path)
         case = cases[path.parent.name]

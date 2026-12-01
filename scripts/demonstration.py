@@ -31,6 +31,7 @@ STATUS_WORDS = {"POTENTIAL_MISMATCH": "potential mismatch", "ALIGNED": "aligned"
                 "NO_SUPPORTED_CANDIDATE": "no supported candidate"}
 REVIEW_WORDS = {"potential_consequential_mismatch": "mismatch",
                 "aligned_or_consequence_equivalent": "aligned", "unresolved": "unresolved"}
+PILOT_PROMPTS = "cim-current-pilot-0.5"  # prompt revision of the two saved pilot runs
 STRICT_ABSTENTION_CASE = "AMT07_q6ec4_l053"
 QUALIFIED_WARNING_CASE = "AMT02_q5ec2_l083"
 REPAIR_PAIR = ROOT / "data" / "demonstration" / "constructed_repair_pair.json"
@@ -73,9 +74,17 @@ def case_files():
 
 
 def saved_episodes():
-    """(case ID, folder of saved replies) for every episode with a saved prediction."""
+    """(case ID, folder of saved replies) for every pilot episode with a saved prediction.
+
+    Only the two pilot runs are covered: runs made later, with other prompts or under another
+    condition, are left out, so the saved output of this script stays reproducible.
+    """
+    def is_pilot_run(run):
+        configuration = pilot.read(ROOT / "results" / run.name / "condition_configuration.json")
+        return configuration.get("prompt_revision") == PILOT_PROMPTS
+
     return [(prediction.parent.name, prediction.parent)
-            for run in sorted((ROOT / "runs").iterdir())
+            for run in sorted((ROOT / "runs").iterdir()) if is_pilot_run(run)
             for prediction in sorted(run.glob("*/prediction.json"))]
 
 

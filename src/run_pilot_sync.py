@@ -40,10 +40,23 @@ FREEZE = INPUTS / 'CIM_INPUTS_20261113_V1'
 POINTER = Path('results') / f'current_run_{pilot.VERSION}.json'
 BASE_CONFIG = Path('config/RUN_CONFIG.json')
 PRIOR_SPEND = Path('results/prior_spend.json')
+LOCAL_BUDGET = Path('config/LOCAL_BUDGET.json')  # kept on the operator's machine, not in the repository
 ENDPOINT = 'https://api.openai.com/v1/responses'
 NETWORK_ERRORS = (OSError, TimeoutError, http.client.HTTPException)
 IO = threading.RLock()  # one writer or reader of the shared run records at a time
 PRICE_IN, PRICE_OUT = 2.5, 15.0  # USD per million tokens, as in the frozen configuration
+# Transport settings written into every run configuration, whichever condition is run.
+TRANSPORT = dict(
+    provider_or_runtime='OpenAI Responses API, synchronous streamed call with explicit project routing',
+    transport_api='responses_sync_stream', transport_revision='runtime_sync_v1',
+    sync_timeout_seconds=180, sync_recover_seconds=300, sync_poll_seconds=5,
+    sync_attempts_per_stage_per_launch=6, sync_attempts_per_stage_total=18,
+    sync_backoff_seconds=20, sync_backoff_max_seconds=300, sync_consecutive_failure_limit=8,
+    network_address_family='ipv4')
+BUDGET_RULE = ('Measured token cost of saved completions plus full upper-bound reservation of every attempt '
+               'without a completion, across all runs, must stay within total_authorized_ceiling_usd.')
+TRANSPORT_NOTES = ('One ordinary streamed call per stage. A call that returns no completion is sent again; '
+                   'no output of the earlier attempt was observed, and every attempt is logged.')
 
 
 def use_input_set(name):
@@ -209,6 +222,17 @@ def spend(extra_ledgers=()):
     return measured, unsettled
 
 
+def ceiling(cfg):
+    """Spending ceiling in USD: the figure in the run configuration or, where that is left
+    empty, the figure in the operator's local file."""
+    value = cfg.get('total_authorized_ceiling_usd')
+    if value is None:
+        if not LOCAL_BUDGET.exists():
+            raise StopRun(f'No spending ceiling is set: {LOCAL_BUDGET} is missing.')
+        value = pilot.read(LOCAL_BUDGET)['total_authorized_ceiling_usd']
+    return float(value)
+
+
 # ---------------------------------------------------------------- one provider call
 def envelope(request, cfg):
     """Only the harness messages reach the model; identical to earlier runs minus background."""
@@ -354,7 +378,9 @@ def saved_identity(sse_path):
 
 
 # ---------------------------------------------------------------- one case
-def run_case(case, run_dir, cfg, ledger, state):
+def run_case(case, run_dir, cfg, ledger, state, advance=None):
+    """`advance` names the next request of a case or returns its result; default: the strict pipeline."""
+    advance = advance or pilot.advance
     run_dir, ledger = Path(run_dir), Path(ledger)
     pilot.write_new(run_dir / 'run_configuration.json', cfg)
     cid = pilot.read(case)['sample_id']
@@ -366,7 +392,7 @@ def run_case(case, run_dir, cfg, ledger, state):
                     or sha((run_dir / (step + '.request.json')).read_bytes()) != proof['request_sha256']
                     or sha((run_dir / (step + '.provider.json')).read_bytes()) != proof['provider_sha256']):
                 raise ValueError('Saved completion no longer matches its proof; stopped.')
-        result = pilot.advance(case, run_dir, cfg['model_id'], 'external_model')
+        result = advance(case, run_dir, cfg['model_id'], 'external_model')
         if result.get('status') != 'AWAITING_MODEL_RESPONSE':
             return result
         pending = [p for p in run_dir.glob('*.request.json')
@@ -394,7 +420,7 @@ def run_case(case, run_dir, cfg, ledger, state):
                 if tries >= cfg['sync_attempts_per_stage_per_launch'] or len(earlier) >= cfg['sync_attempts_per_stage_total']:
                     raise CaseStopped(f'{step}: no completion after {tries} attempts this launch; resumable.')
                 measured, unsettled = spend()
-                if measured + unsettled + reserve > cfg['total_authorized_ceiling_usd']:
+                if measured + unsettled + reserve > ceiling(cfg):
                     raise StopRun(f'Budget ceiling reached (measured ${measured:.2f} + open reservations ${unsettled:.2f}).')
                 tries += 1
                 ordinal = len(earlier) + 1
@@ -460,20 +486,12 @@ def prepare(all_cases=False):
     first = [c for c in cases if c not in already]
     active = first + ([c for c in cases if c in already] if all_cases else [])
     cfg = pilot.read(BASE_CONFIG)
+    ceiling(cfg)  # nothing is prepared without a spending ceiling
     measured, unsettled = spend()
     cfg.update(condition_id='CIM_STAGED_STRICT_S_V07_SYNC_V1', input_freeze_id=FREEZE.name,
-               prompt_revision=pilot.VERSION,
-               provider_or_runtime='OpenAI Responses API, synchronous streamed call with explicit project routing',
-               transport_api='responses_sync_stream', transport_revision='runtime_sync_v1',
-               sync_timeout_seconds=180, sync_recover_seconds=300, sync_poll_seconds=5,
-               sync_attempts_per_stage_per_launch=6, sync_attempts_per_stage_total=18,
-               sync_backoff_seconds=20, sync_backoff_max_seconds=300, sync_consecutive_failure_limit=8,
-               network_address_family='ipv4',
-               budget_rule='Measured token cost of saved completions plus full upper-bound reservation of every attempt without a completion, across all runs, must stay within total_authorized_ceiling_usd.',
+               prompt_revision=pilot.VERSION, **TRANSPORT, budget_rule=BUDGET_RULE,
                measured_usd_before_this_run=round(measured, 4),
-               open_reservations_usd_before_this_run=round(unsettled, 4),
-               notes='One ordinary streamed call per stage. A call that returns no completion is sent again; '
-                     'no output of the earlier attempt was observed, and every attempt is logged.')
+               open_reservations_usd_before_this_run=round(unsettled, 4), notes=TRANSPORT_NOTES)
     run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ') + '_strictS_gpt54_sync_v1'
     out = Path('results') / run_id
     out.mkdir()
@@ -579,11 +597,13 @@ def alive(pid):
         return False
 
 
-def execute(run_id, cfg, max_cases=None, workers=1):
+def execute(run_id, cfg, max_cases=None, workers=1, advance=None, cases=None):
     """Run the scheduled cases that have no prediction yet, `workers` cases at a time.
 
     Cases are independent, so running several together sends the same requests and gives the
     same records as running them in turn. Calls within one case stay in sequence.
+    Another condition passes its own `advance` and the folder of its case files as `cases`,
+    and checks those files itself; the default is the strict pipeline on the frozen input set.
     """
     out = Path('results') / run_id
     lock = out / 'run.lock'
@@ -603,8 +623,9 @@ def execute(run_id, cfg, max_cases=None, workers=1):
         print(f'{cid}: running', flush=True)
         event = {'case_id': cid, 'timestamp_utc': now()}
         try:
-            result = run_case(FREEZE / 'prospective/observer_cases' / (cid + '.json'),
-                              case_dir, cfg, out / 'attempt_ledger.jsonl', state)
+            result = run_case((cases or FREEZE / 'prospective/observer_cases') / (cid + '.json'),
+                              case_dir, cfg, out / 'attempt_ledger.jsonl', state,
+                              **({} if advance is None else {'advance': advance}))
             event['status'] = result.get('prefix_status', result.get('status', 'UNKNOWN_RESULT'))
             print(f'{cid}: {event["status"]}', flush=True)
         except CaseStopped as exc:
@@ -623,7 +644,7 @@ def execute(run_id, cfg, max_cases=None, workers=1):
         progress(run_id)
 
     try:
-        if not verify(FREEZE)['valid']:
+        if cases is None and not verify(FREEZE)['valid']:
             raise ValueError('Frozen inputs changed; execution stopped.')
         order = pilot.read(out / 'execution_order.json')
         pending = [c for c in order['active_case_ids'] if not (Path('runs') / run_id / c / 'prediction.json').exists()]
@@ -709,6 +730,6 @@ if __name__ == '__main__':
     except KeyboardInterrupt:
         print('\nStopped by operator. Saved records preserved; run the same command to resume.')
         raise SystemExit(130)
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, StopRun) as exc:
         print('Pilot stopped: ' + str(exc), flush=True)
         raise SystemExit(1)
